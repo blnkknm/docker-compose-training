@@ -1,0 +1,53 @@
+services:
+  www:
+    build: .
+    ports:
+      - "8001:80"
+    volumes:
+      - ./www:/var/www/html/
+    depends_on:
+      db:
+        condition: service_healthy
+      postgresql:
+        condition: service_healthy
+  db:
+    image: mysql:5.7.44
+    environment:
+      MYSQL_DATABASE: myDb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: test
+      MYSQL_ROOT_PASSWORD: test
+    volumes:
+      - ./dump:/docker-entrypoint-initdb.d:ro
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -ptest --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "8000:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+  postgresql:
+    image: blnkknm/training-postgresql:1.0
+    build: ./postgres
+    environment:
+      POSTGRES_DB: training
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: test
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d training"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  mysql_data:
+  postgres_data:
