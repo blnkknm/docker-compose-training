@@ -21,7 +21,6 @@ docker compose build postgresql
 docker compose push postgresql
 ```
 
-Образ `blnkknm/training-postgresql:1.0` должен быть опубликован на Docker Hub и доступен преподавателю.
 
 Остановка: `docker compose down`. Данные сохраняются в Docker volumes. SQL-файлы выполняются только при первоначальном создании пустых хранилищ. Для полного удаления учебных данных выполните `docker compose down -v`.
 
